@@ -30,6 +30,23 @@ export const collections = {
       date: z.coerce.date(),
       cover: z.string(),
       tags: z.array(z.string()),
+      topic: z.enum(['practice', 'business-context-layer']).default('practice'),
+      source: z
+        .object({
+          title: z.string(),
+          url: z.string().url(),
+          author: z.string(),
+          authorType: z.enum(['Person', 'Organization']).default('Person'),
+          publisher: z.string(),
+          date: z.coerce.date().optional(),
+          license: z.string(),
+          licenseUrl: z.string().url(),
+          licenseEvidence: z.string().url(),
+          copyright: z.string(),
+          kind: z.enum(['translation', 'abridged-translation']),
+          changes: z.string(),
+        })
+        .optional(),
     }),
   }),
 };
