@@ -1,0 +1,309 @@
+.blog-index,
+.blog-article {
+  font-size: 16px;
+}
+.blog-index .page-hero {
+  padding-block: 64px 48px;
+}
+.blog-index .page-hero h1 {
+  max-width: 800px;
+}
+.blog-index .page-hero .container > p {
+  max-width: 700px;
+  margin-top: 22px;
+  font-size: 18px;
+}
+.blog-sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 30px;
+}
+.blog-sections a {
+  font-size: 14px;
+  padding: 9px 15px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+}
+.blog-sections a:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.blog-index .eyebrow,
+.blog-article .eyebrow {
+  font-size: 14px;
+}
+.blog-section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 40px;
+  margin-bottom: 30px;
+}
+.blog-section-heading > p {
+  max-width: 360px;
+  font-size: 16px;
+}
+.blog-index .blog-grid,
+.blog-article .blog-grid {
+  gap: 24px;
+}
+.blog-index .blog-card > a,
+.blog-article .blog-card > a {
+  display: block;
+  height: 100%;
+}
+.blog-index .blog-card img,
+.blog-article .blog-card img {
+  display: block;
+  aspect-ratio: 1200/630;
+  object-fit: cover;
+  border-bottom: 1px solid var(--line);
+}
+.blog-index .blog-card-meta,
+.blog-article .blog-card-meta {
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+.blog-index .blog-card-kind,
+.blog-article .blog-card-kind {
+  font-size: 14px;
+  color: #2447b0;
+  line-height: 1.5;
+  margin: 0 0 14px;
+}
+.blog-index .blog-card h2,
+.blog-article .blog-card h2 {
+  font-size: 21px;
+  line-height: 1.4;
+}
+.blog-index .blog-card p:not(.blog-card-kind),
+.blog-article .blog-card p:not(.blog-card-kind) {
+  font-size: 16px;
+  line-height: 1.65;
+}
+.blog-index .blog-tags span,
+.blog-article .blog-tags span {
+  font-size: 13px;
+}
+.blog-audit-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  background: var(--accent-soft);
+  border: 1px solid #d6dffa;
+  border-radius: 12px;
+  padding: 28px;
+  margin-top: 32px;
+}
+.blog-audit-strip h3 {
+  font-size: 22px;
+}
+.blog-audit-strip p {
+  margin-top: 10px;
+}
+.blog-audit-strip .button {
+  flex-shrink: 0;
+  font-size: 16px;
+  border-radius: 8px;
+}
+.blog-article .page-hero h1 {
+  max-width: 1000px;
+}
+.blog-article .page-hero .container > p {
+  max-width: 850px;
+}
+.article-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--muted);
+  margin-top: 24px;
+}
+.blog-article .article-layout {
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 56px;
+  padding-bottom: 40px;
+}
+.blog-article .prose {
+  font-size: 17px;
+  line-height: 1.85;
+  min-width: 0;
+}
+.blog-article .article-cover {
+  aspect-ratio: 1200/630;
+  margin-bottom: 24px;
+}
+.blog-article .prose h2 {
+  font-size: 28px;
+}
+.blog-article .prose h3 {
+  font-size: 21px;
+}
+.blog-article .prose blockquote p {
+  font-size: 16px;
+}
+.blog-article .prose code {
+  font-size: 15px;
+}
+.blog-article .translation-note {
+  padding: 20px;
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  font-size: 15px;
+  line-height: 1.7;
+  border-radius: 0 8px 8px 0;
+}
+.blog-article .article-source {
+  background: #f1f1ef;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 24px;
+  margin-top: 44px;
+  font-size: 15px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.blog-article .article-source h2 {
+  font-size: 23px;
+  margin: 0 0 16px;
+}
+.blog-article .article-source p {
+  margin: 10px 0;
+}
+.blog-article .article-audit {
+  border: 1px solid #d6dffa;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  padding: 30px;
+  margin-top: 32px;
+}
+.blog-article .article-audit .eyebrow {
+  display: block;
+}
+.blog-article .article-audit h2 {
+  margin: 0 0 16px;
+  font-size: 28px;
+}
+.blog-article .article-audit p {
+  margin-bottom: 24px;
+}
+.blog-article .article-audit .button {
+  color: white;
+  text-decoration: none;
+  font-size: 16px;
+  border-radius: 8px;
+  line-height: 1.5;
+  white-space: normal;
+  text-align: center;
+}
+.article-landing-link {
+  display: block;
+  margin-top: 16px;
+  font-size: 15px;
+}
+.blog-article .aside-card {
+  padding: 24px;
+}
+.blog-article .aside-card p,
+.blog-article .aside-card li {
+  font-size: 14px;
+  line-height: 1.65;
+}
+.blog-article .aside-card .button {
+  font-size: 15px;
+  border-radius: 8px;
+}
+.blog-related {
+  padding-bottom: 80px;
+}
+.blog-article .breadcrumb {
+  font-size: 14px;
+}
+.blog-index #business-context-layer,
+.blog-index #practice {
+  scroll-margin-top: 110px;
+}
+@media (max-width: 1000px) {
+  .blog-index .blog-grid,
+  .blog-article .blog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .blog-article .article-layout {
+    grid-template-columns: minmax(0, 1fr) 250px;
+    gap: 32px;
+  }
+  .blog-section-heading > p {
+    max-width: 300px;
+  }
+}
+@media (max-width: 760px) {
+  .blog-index .page-hero {
+    padding-block: 40px 32px;
+  }
+  .blog-index .page-hero .container > p {
+    font-size: 17px;
+  }
+  .blog-section-heading {
+    display: block;
+    margin-bottom: 24px;
+  }
+  .blog-section-heading > p {
+    max-width: none;
+    margin-top: 18px;
+  }
+  .blog-audit-strip {
+    display: block;
+    padding: 24px;
+  }
+  .blog-audit-strip .button {
+    margin-top: 22px;
+  }
+  .blog-article .article-layout {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .blog-article .article-aside {
+    position: static;
+  }
+  .blog-article .prose {
+    font-size: 16px;
+  }
+  .blog-article .article-source,
+  .blog-article .article-audit {
+    padding: 22px;
+  }
+  .blog-article .article-audit h2 {
+    font-size: 25px;
+  }
+  .article-meta {
+    gap: 8px 16px;
+  }
+  .blog-related {
+    padding-bottom: 56px;
+  }
+}
+@media (max-width: 540px) {
+  .blog-index .blog-grid,
+  .blog-article .blog-grid {
+    grid-template-columns: 1fr;
+  }
+  .blog-index .blog-card-content,
+  .blog-article .blog-card-content {
+    padding: 22px;
+  }
+  .blog-index .blog-section-heading h2 {
+    font-size: 30px;
+  }
+  .blog-article .page-hero h1 {
+    font-size: 32px;
+  }
+  .blog-article .article-source h2 {
+    font-size: 22px;
+  }
+}

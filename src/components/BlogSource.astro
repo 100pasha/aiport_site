@@ -1,0 +1,43 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props {
+  source: NonNullable<CollectionEntry<'blog'>['data']['source']>;
+}
+const { source } = Astro.props;
+---
+
+<section class="article-source" aria-labelledby="article-source-title">
+  <h2 id="article-source-title">Оригинал и условия публикации</h2>
+  <p>
+    <strong>Автор:</strong> {source.author}. <strong>Издатель:</strong> {source.publisher}.
+  </p>
+  <p>
+    <strong>Оригинал:</strong>{' '}
+    <a href={source.url} lang="en" hreflang="en">
+      {source.title}
+    </a>
+    .
+  </p>
+  {source.date && (
+    <p>
+      <strong>Дата оригинала:</strong>{' '}
+      <time datetime={source.date.toISOString()}>
+        {source.date.toLocaleDateString('ru-RU', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+          timeZone: 'Europe/Moscow',
+        })}
+      </time>
+      .
+    </p>
+  )}
+  <p>
+    <strong>Лицензия:</strong> <a href={source.licenseUrl}>{source.license}</a>.{' '}
+    <a href={source.licenseEvidence}>Указание лицензии у источника</a>.
+  </p>
+  <p>{source.copyright}. Перевод и редакционная подготовка: Ligos.</p>
+  <p>
+    <strong>Изменения:</strong> {source.changes}
+  </p>
+</section>

@@ -1,38 +1,94 @@
 ---
-import { withBase } from '../../lib/config';
+import { withBase, absoluteUrl } from '../../lib/config';
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import BlogCard from '../../components/BlogCard.astro';
+import '../../styles/blog.css';
 const articles = (await getCollection('blog')).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+  (a, b) =>
+    b.data.date.valueOf() - a.data.date.valueOf() || a.data.title.localeCompare(b.data.title, 'ru'),
 );
+const context = articles.filter((a) => a.data.topic === 'business-context-layer');
+const practice = articles.filter((a) => a.data.topic !== 'business-context-layer');
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  name: 'Блог Ligos — Business Context Layer и ИИ для бизнеса',
+  url: absoluteUrl('/blog/'),
+  inLanguage: 'ru',
+  description:
+    'Переводы открытых материалов и практические статьи о данных, бизнес-контексте и управлении компанией с ИИ.',
+};
 ---
 
 <Layout
-  title="Блог — о данных, ИИ и спокойном управлении"
-  description="Практические статьи: реальная прибыль, утренняя сводка и безопасное подключение ИИ к бизнесу."
+  title="Блог — Business Context Layer и ИИ для бизнеса"
+  description="Как связать данные, знания и процессы компании с ИИ: переводы открытых материалов о Business Context Layer и практические статьи для собственников."
+  schema={schema}
 >
-  <section class="page-hero">
-    <div class="container">
-      <span class="eyebrow">РАЗБИРАЕМСЯ ПО ДЕЛУ</span>
-      <h1>
-        Больше ясности.
-        <br />
-        Меньше шума.
-      </h1>
-      <p>О данных, ИИ и привычке управлять бизнесом по цифрам.</p>
-    </div>
-  </section>
-  <section class="section section-top">
-    <div class="container">
-      <div class="blog-grid">
-        {articles.map((article) => (
-          <BlogCard article={article} />
-        ))}
+  <div class="blog-index">
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow">БЛОГ LIGOS</span>
+        <h1>Бизнес в контексте ИИ.</h1>
+        <p>
+          Как превратить данные, знания и процессы компании в основу для решений. Переводы,
+          архитектура и практика для собственника.
+        </p>
+        <nav class="blog-sections" aria-label="Разделы блога">
+          <a href="#business-context-layer">Business Context Layer</a>
+          <a href="#practice">Практика управления</a>
+          <a href={withBase('/rss.xml')}>RSS</a>
+        </nav>
       </div>
-      <a class="text-link" href={withBase('/rss.xml')} style="margin-top:30px">
-        Читать через RSS →
-      </a>
-    </div>
-  </section>
+    </section>
+    <section class="section section-top" id="business-context-layer">
+      <div class="container">
+        <div class="blog-section-heading">
+          <div>
+            <span class="eyebrow">КОНТЕКСТ, КОТОРЫЙ ОСТАЁТСЯ В КОМПАНИИ</span>
+            <h2>Business Context Layer</h2>
+          </div>
+          <p>
+            Материалы с открытыми лицензиями. В каждой публикации — автор, оригинал и условия
+            перевода.
+          </p>
+        </div>
+        <div class="blog-grid">
+          {context.map((article) => (
+            <BlogCard article={article} />
+          ))}
+        </div>
+        <div class="blog-audit-strip">
+          <div>
+            <h3>Как это может работать в вашей компании?</h3>
+            <p>Начнём с аудита данных, процессов и задач собственника.</p>
+          </div>
+          <a
+            class="button"
+            href={withBase('/business-context-layer/#request')}
+            data-cta="blog_index_audit"
+          >
+            Обсудить аудит
+          </a>
+        </div>
+      </div>
+    </section>
+    <section class="section section-top" id="practice">
+      <div class="container">
+        <div class="blog-section-heading">
+          <div>
+            <span class="eyebrow">ОТ ВОПРОСА К ДЕЙСТВИЮ</span>
+            <h2>Практика управления</h2>
+          </div>
+          <p>Финансы, ежедневные сводки и контроль доступа к данным бизнеса.</p>
+        </div>
+        <div class="blog-grid">
+          {practice.map((article) => (
+            <BlogCard article={article} />
+          ))}
+        </div>
+      </div>
+    </section>
+  </div>
 </Layout>

@@ -1,11 +1,13 @@
 ---
 import { withBase } from '../lib/config';
+import { readingMinutes, readingLabel } from '../lib/blog';
 import type { CollectionEntry } from 'astro:content';
 const { article: a } = Astro.props as { article: CollectionEntry<'blog'> };
 ---
 
 <article class="blog-card">
   <a href={withBase(`/blog/${a.id}/`)}>
+    <img src={withBase(a.data.cover)} width="1200" height="630" alt="" loading="lazy" />
     <div class="blog-card-content">
       <div class="blog-card-meta">
         <time datetime={a.data.date.toISOString()}>
@@ -15,9 +17,15 @@ const { article: a } = Astro.props as { article: CollectionEntry<'blog'> };
             year: 'numeric',
             timeZone: 'Europe/Moscow',
           })}
-        </time>{' '}
-        · 4 минуты
+        </time>
+        <span> · {readingLabel(readingMinutes(a.body))}</span>
       </div>
+      {a.data.source && (
+        <p class="blog-card-kind">
+          {a.data.source.kind === 'translation' ? 'Перевод' : 'Сокращённый перевод'} ·{' '}
+          {a.data.source.author}
+        </p>
+      )}
       <h2>{a.data.title}</h2>
       <p>{a.data.description}</p>
       <div class="blog-tags">
