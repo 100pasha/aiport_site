@@ -485,6 +485,21 @@ const schema = {
       )}
     </div>
   </section>
+  {segment === 'smb' && (
+    <section class="section">
+      <div class="container">
+        <span class="eyebrow">BUSINESS CONTEXT LAYER</span>
+        <h2>Свяжем данные, знания и процессы вашей компании с ИИ</h2>
+        <p style="max-width:680px;margin:20px 0 24px">
+          Аудит, консалтинг и внедрение бизнес-контекст слоя. Начнём с задач собственника и одного
+          процесса, в котором не хватает ясности.
+        </p>
+        <a class="button" href={withBase('/business-context-layer/')} data-cta="smb_bcl">
+          Узнать об аудите и внедрении
+        </a>
+      </div>
+    </section>
+  )}
   {!waiting && (
     <section class="section pricing-section">
       <div class="container">

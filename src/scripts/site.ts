@@ -26,9 +26,9 @@ function loadAnalytics() {
   document.head.append(script);
   window.ym(Number(id), 'init', {
     clickmap: true,
-    trackLinks: true,
+    trackLinks: body.dataset.privateForms !== 'true',
     accurateTrackBounce: true,
-    webvisor: true,
+    webvisor: body.dataset.privateForms !== 'true',
   });
 }
 loadAnalytics();

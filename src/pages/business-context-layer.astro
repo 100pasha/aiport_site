@@ -1,0 +1,810 @@
+---
+import { config, withBase, absoluteUrl } from '../lib/config';
+import { siteVersion } from '../lib/version';
+import '../styles/tokens.css';
+import '../styles/business-context-layer.css';
+const title = 'Business Context Layer — бизнес, который понимает ваш ИИ';
+const description =
+  'Аудит, консалтинг и внедрение бизнес-контекст слоя для малого и среднего бизнеса. Свяжите данные, знания и процессы компании с ИИ. Обсудите аудит с Павлом Стояновым.';
+const canonical = absoluteUrl('/business-context-layer/');
+const roles = [
+  {
+    label: 'Собственнику',
+    title: 'Видеть бизнес целиком',
+    text: 'Сопоставлять финансы, продажи и происходящее в команде. Замечать расхождения между отчётом и первоисточниками до того, как они станут дорогой проблемой.',
+    question: 'Что в компании требует моего внимания?',
+  },
+  {
+    label: 'Руководителю',
+    title: 'Принимать решения с опорой на факты',
+    text: 'Разбирать причины отклонений, проверять гипотезы и видеть, каких данных не хватает. Приходить на встречу с вопросами по существу.',
+    question: 'Почему план выполняется, а прибыль падает?',
+  },
+  {
+    label: 'Сотруднику',
+    title: 'Понимать, как всё устроено',
+    text: 'Находить актуальные правила, историю решений и ответственных. Меньше искать по чатам и быстрее включаться в работу — в пределах своих прав доступа.',
+    question: 'Кто согласует скидку и по какому регламенту?',
+  },
+];
+const stages = [
+  {
+    title: 'Аудит',
+    text: 'Разбираем задачи собственника, источники данных и узкие места. Определяем, где бизнес-контекст слой даст практическую пользу.',
+    result: 'Карта источников и приоритетных сценариев',
+  },
+  {
+    title: 'Проектирование',
+    text: 'Выбираем архитектуру, модель ИИ, правила доступа и критерии качества. Согласуем объём, бюджет и этапы.',
+    result: 'План внедрения и требования к защите',
+  },
+  {
+    title: 'Пилот',
+    text: 'Подключаем согласованные источники и проверяем один приоритетный сценарий на реальных вопросах вашей команды.',
+    result: 'Рабочий сценарий с проверяемыми ответами',
+  },
+  {
+    title: 'Развёртывание',
+    text: 'Расширяем охват, настраиваем обновление и доступы, обучаем команду. Закрепляем владельцев данных и процессов.',
+    result: 'Контекст слой в ежедневной работе',
+  },
+];
+const faqs = [
+  [
+    'Что такое Business Context Layer простыми словами?',
+    'Это связующий слой между ИИ и вашей компанией. Он даёт модели доступ к согласованным данным, знаниям, связям между ними и правилам доступа. Поэтому ИИ может отвечать с учётом того, как устроен именно ваш бизнес.',
+  ],
+  [
+    'Чем это отличается от CRM, BI и базы знаний?',
+    'CRM хранит отношения с клиентами, BI показывает показатели, база знаний — документы. Контекст слой связывает эти источники с перепиской, процессами и ответственными, чтобы ИИ помогал разбирать вопросы на пересечении систем. Существующие сервисы продолжают работать.',
+  ],
+  [
+    'Нужно ли сначала навести идеальный порядок в данных?',
+    'Нет. Аудит как раз помогает найти пробелы, противоречия и устаревшие источники. Начинаем с доступных данных и ограниченного сценария. Если данных недостаточно, это должно быть видно в ответе, а не подменяться догадкой.',
+  ],
+  [
+    'Могут ли данные оставаться внутри компании?',
+    'Да, можно спроектировать локальное развёртывание с собственной моделью и обработкой внутри инфраструктуры компании. Для этого потребуются вычислительные ресурсы и сопровождение. Права доступа, журналы обращений, резервирование и настройки сети согласуются отдельно.',
+  ],
+  [
+    'Можно подключить российский или зарубежный ИИ?',
+    'Можно рассмотреть внешнего провайдера, подходящего по качеству, стоимости и условиям обработки данных. Это обычно ускоряет старт и снижает затраты на собственные вычисления. Заранее определяем, какие данные допустимо передавать и какие ограничения необходимы.',
+  ],
+  [
+    'ИИ будет объективнее сотрудников?',
+    'ИИ тоже может ошибаться, а исходные данные могут быть неполными. Задача внедрения — сократить зависимость от пересказов: показывать источники, даты обновления и расхождения. Важные решения остаются за человеком и требуют проверки.',
+  ],
+  [
+    'Сколько стоит внедрение и сколько оно занимает?',
+    'Это зависит от количества источников, их доступности, выбранной модели и требований к инфраструктуре. После аудита согласуем состав работ, этапы, стоимость и сроки. Начать можно с одного процесса, не охватывая всю компанию сразу.',
+  ],
+  [
+    'Что произойдёт после заявки?',
+    'В Telegram откроется черновик сообщения Павлу Стоянову. Отправьте его — Павел свяжется с вами, уточнит задачу и обсудит формат, объём и условия аудита. Заявка не обязывает заказывать внедрение.',
+  ],
+];
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: 'Аудит и внедрение Business Context Layer',
+  description,
+  url: canonical,
+  serviceType: 'Аудит, консалтинг и внедрение бизнес-контекст слоя',
+  provider: { '@type': 'Person', name: 'Павел Стоянов', url: 'https://pavelstoyanov.ru/' },
+};
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} — Ligos</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#fafaf9" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon-ligos-square.svg')} />
+    <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={absoluteUrl('/img/og.png')} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="preload"
+      as="font"
+      href={withBase('/fonts/onest-cyrillic.woff2')}
+      type="font/woff2"
+      crossorigin
+    />
+    <script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
+  </head>
+  <body
+    data-app={config.app}
+    data-site={config.site}
+    data-ym-id={config.ymId}
+    data-private-forms="true"
+  >
+    <a class="skip-link" href="#main">
+      Перейти к содержимому
+    </a>
+    <header class="bcl-header">
+      <div class="bcl-wrap bcl-nav">
+        <a class="bcl-logo" href={withBase('/')} aria-label="Ligos — главная">
+          <img src={withBase('/logo-mark.svg')} width="30" height="30" alt="" />
+          Ligos
+        </a>
+        <nav aria-label="Навигация по странице">
+          <a href="#how">Как это работает</a>
+          <a href="#audit">Что даст аудит</a>
+          <a href="#expert">Кто внедряет</a>
+        </nav>
+        <a class="bcl-button bcl-button-small" href="#request" data-cta="bcl_header">
+          Обсудить аудит
+        </a>
+      </div>
+    </header>
+    <main id="main">
+      <section class="bcl-wrap bcl-hero">
+        <div class="bcl-hero-copy">
+          <p class="bcl-eyebrow">Business Context Layer · для малого и среднего бизнеса</p>
+          <h1>
+            Ваш бизнес.
+            <br />
+            Без пересказов.
+            <br />
+            <span>В контексте ИИ.</span>
+          </h1>
+          <p class="bcl-lead">
+            Соединим данные, знания и процессы компании в единую картину — чтобы вы быстрее
+            понимали, что происходит и где нужно ваше решение.
+          </p>
+          <div class="bcl-actions">
+            <a class="bcl-button" href="#request" data-cta="bcl_hero">
+              Начать с аудита компании
+            </a>
+            <a class="bcl-text-link" href="#how">
+              Разобраться, как это устроено
+            </a>
+          </div>
+          <p class="bcl-micro">
+            Аудит, консалтинг и внедрение. От первого вопроса до рабочего решения.
+          </p>
+        </div>
+        <div class="bcl-hero-visual" aria-label="Пример вопроса к бизнес-контекст слою">
+          <div class="bcl-visual-top">
+            <span class="bcl-label">Бизнес в одном контексте</span>
+            <span class="bcl-monogram" aria-hidden="true">
+              L
+            </span>
+          </div>
+          <div class="bcl-source-cloud">
+            <span>CRM и продажи</span>
+            <span>Финансы</span>
+            <span>Почта и чаты</span>
+            <span>Задачи</span>
+            <span>Регламенты</span>
+            <span>Ответственные</span>
+          </div>
+          <div class="bcl-context-core">
+            <span class="bcl-core-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                <path
+                  d="M14 2v24M2 14h24M5.5 5.5l17 17M5.5 22.5l17-17"
+                  stroke="currentColor"
+                  stroke-width="2"
+                />
+              </svg>
+            </span>
+            <div>
+              <strong>Business Context Layer</strong>
+              <span>Данные + связи + правила доступа</span>
+            </div>
+          </div>
+          <div class="bcl-demo-question">
+            Где бизнес теряет деньги,
+            <br />
+            хотя в отчётах всё хорошо?
+          </div>
+          <div class="bcl-demo-answer">
+            <span class="bcl-label">Что должен дать ответ</span>
+            <p>
+              Расхождения в показателях.
+              <br />
+              Причины, которые стоит проверить.
+              <br />
+              Источники и ответственные.
+            </p>
+            <div class="bcl-evidence">
+              <span>Факты</span>
+              <span>Связи</span>
+              <span>Следующий шаг</span>
+            </div>
+          </div>
+          <p class="bcl-visual-note">
+            Иллюстрация сценария, не результат анализа реальной компании
+          </p>
+        </div>
+      </section>
+      <div class="bcl-wrap bcl-benefit-strip">
+        <p>
+          <strong>Собственнику</strong>Прозрачность бизнеса
+        </p>
+        <p>
+          <strong>Руководителю</strong>Основа для решений
+        </p>
+        <p>
+          <strong>Команде</strong>Понимание процессов
+        </p>
+      </div>
+      <section class="bcl-section bcl-problem">
+        <div class="bcl-wrap bcl-split">
+          <div>
+            <p class="bcl-eyebrow">Знакомая ситуация?</p>
+            <h2>
+              «Всё хорошо».
+              <br />А что на самом деле?
+            </h2>
+          </div>
+          <div class="bcl-problem-copy">
+            <p>
+              Продажи растут. Задачи закрываются. На совещаниях — зелёные статусы. А потом
+              оказывается, что маржа съедена скидками, клиент ждёт ответ неделю, а у важного
+              процесса нет владельца.
+            </p>
+            <p>
+              Сотрудники видят каждый свою часть. Отчёты собираются в разное время. Контекст
+              остаётся в переписке. Чтобы сложить картину, собственник сам становится связующим
+              звеном между всеми системами.
+            </p>
+            <p class="bcl-emphasis">
+              Бизнес-контекст слой собирает эти связи — чтобы вам не приходилось каждый раз
+              восстанавливать их вручную.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section class="bcl-section bcl-wrap" id="how">
+        <div class="bcl-section-heading">
+          <div>
+            <p class="bcl-eyebrow">Технология простыми словами</p>
+            <h2>
+              ИИ знает не только интернет.
+              <br />
+              Он понимает <span>вашу компанию.</span>
+            </h2>
+          </div>
+          <p>
+            Бизнес-контекст слой связывает разрозненные источники с устройством бизнеса: кто за что
+            отвечает, как устроены процессы и что означают показатели.
+          </p>
+        </div>
+        <div class="bcl-architecture">
+          <div class="bcl-architecture-sources">
+            <h3>Источники компании</h3>
+            <ul>
+              <li>CRM, продажи, склад</li>
+              <li>Финансы и аналитика</li>
+              <li>Рабочая почта и переписка</li>
+              <li>Документы и регламенты</li>
+            </ul>
+          </div>
+          <div class="bcl-architecture-core">
+            <span class="bcl-label">Инфраструктура компании</span>
+            <h3>Бизнес-контекст слой</h3>
+            <p>Сервер связывает согласованные данные, знания, процессы и ответственных.</p>
+            <div class="bcl-evidence">
+              <span>Доступы</span>
+              <span>Актуальность</span>
+              <span>Первоисточники</span>
+            </div>
+          </div>
+          <div class="bcl-architecture-output">
+            <h3>Ваш ИИ</h3>
+            <p>
+              Собственная модель
+              <br />
+              или внешний провайдер
+            </p>
+            <hr />
+            <p>
+              <strong>Вопрос по делу.</strong>
+              <br />
+              Ответ с контекстом и возможностью проверить источники.
+            </p>
+          </div>
+        </div>
+        <p class="bcl-caption">
+          Подключаем только согласованные источники. Состав данных, обновление и границы доступа
+          определяем на этапе проектирования.
+        </p>
+      </section>
+      <section class="bcl-section bcl-tint">
+        <div class="bcl-wrap">
+          <div class="bcl-section-heading">
+            <div>
+              <p class="bcl-eyebrow">Один контекст. Разная польза.</p>
+              <h2>
+                Каждому — ясность
+                <br />в его зоне ответственности.
+              </h2>
+            </div>
+          </div>
+          <div class="bcl-role-grid">
+            {roles.map((role) => (
+              <article class="bcl-role">
+                <span class="bcl-label">{role.label}</span>
+                <h3>{role.title}</h3>
+                <p>{role.text}</p>
+                <blockquote>«{role.question}»</blockquote>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section class="bcl-section bcl-wrap" id="examples">
+        <div class="bcl-section-heading">
+          <div>
+            <p class="bcl-eyebrow">От вопросов к действиям</p>
+            <h2>
+              Спрашивайте так,
+              <br />
+              как думаете о бизнесе.
+            </h2>
+          </div>
+          <p>
+            Примеры сценариев, которые можно проверить на пилоте. Реальные ответы зависят от
+            подключённых данных и их качества.
+          </p>
+        </div>
+        <div class="bcl-tabs" role="tablist" aria-label="Примеры задач">
+          <button
+            id="tab-money"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-money"
+            tabindex="0"
+          >
+            Финансы и продажи
+          </button>
+          <button
+            id="tab-process"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-process"
+            tabindex="-1"
+          >
+            Процессы и команда
+          </button>
+          <button
+            id="tab-knowledge"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-knowledge"
+            tabindex="-1"
+          >
+            Знания компании
+          </button>
+        </div>
+        <div
+          class="bcl-example"
+          id="panel-money"
+          role="tabpanel"
+          aria-labelledby="tab-money"
+          tabindex="0"
+        >
+          <div>
+            <span class="bcl-label">Вопрос собственника</span>
+            <h3>
+              «Продажи выросли.
+              <br />
+              Почему денег стало меньше?»
+            </h3>
+          </div>
+          <div>
+            <span class="bcl-label">Что сопоставляем</span>
+            <p>
+              Выручку, скидки, себестоимость, возвраты и сроки оплаты. Проверяем, совпадают ли
+              периоды и методики учёта.
+            </p>
+            <span class="bcl-label bcl-example-result">Что получаем</span>
+            <p>
+              Возможные причины расхождений, ссылки на исходные данные и список вопросов для
+              финансового руководителя.
+            </p>
+          </div>
+        </div>
+        <div
+          class="bcl-example"
+          id="panel-process"
+          role="tabpanel"
+          aria-labelledby="tab-process"
+          tabindex="0"
+        >
+          <div>
+            <span class="bcl-label">Вопрос руководителя</span>
+            <h3>
+              «Где застревают заявки
+              <br />и кто может это исправить?»
+            </h3>
+          </div>
+          <div>
+            <span class="bcl-label">Что сопоставляем</span>
+            <p>Этапы CRM, сроки задач, договорённости в рабочих чатах и зоны ответственности.</p>
+            <span class="bcl-label bcl-example-result">Что получаем</span>
+            <p>
+              Участки, где накапливаются задержки, связанные задачи и ответственных, с которыми
+              стоит разобрать процесс.
+            </p>
+          </div>
+        </div>
+        <div
+          class="bcl-example"
+          id="panel-knowledge"
+          role="tabpanel"
+          aria-labelledby="tab-knowledge"
+          tabindex="0"
+        >
+          <div>
+            <span class="bcl-label">Вопрос сотрудника</span>
+            <h3>
+              «Как согласовать
+              <br />
+              нестандартную скидку?»
+            </h3>
+          </div>
+          <div>
+            <span class="bcl-label">Что сопоставляем</span>
+            <p>Действующий регламент, роли согласующих и доступную сотруднику историю решений.</p>
+            <span class="bcl-label bcl-example-result">Что получаем</span>
+            <p>
+              Порядок действий и владельца процесса со ссылкой на актуальный документ. Если правила
+              противоречат друг другу — указание на расхождение.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section class="bcl-section bcl-dark" id="audit">
+        <div class="bcl-wrap bcl-audit-grid">
+          <div>
+            <p class="bcl-eyebrow">Начните с ясности</p>
+            <h2>
+              Сначала — аудит.
+              <br />
+              Потом — решение,
+              <br />
+              что внедрять.
+            </h2>
+            <p class="bcl-audit-intro">
+              Не нужно заранее выбирать нейросеть или покупать сервер. Сначала разберём, какие
+              вопросы бизнес должен научиться решать.
+            </p>
+            <a class="bcl-button" href="#request" data-cta="bcl_audit">
+              Обсудить аудит моей компании
+            </a>
+            <p class="bcl-micro">Заявка не обязывает заказывать внедрение.</p>
+          </div>
+          <div class="bcl-audit-results">
+            <h3>Результат аудита — основа для решения</h3>
+            <article>
+              <strong>Карта бизнес-контекста</strong>
+              <p>Где живут данные, знания и решения. Что уже доступно, а чего не хватает.</p>
+            </article>
+            <article>
+              <strong>Приоритетные сценарии</strong>
+              <p>Какие задачи стоит проверить первыми и по каким критериям оценивать пользу.</p>
+            </article>
+            <article>
+              <strong>Варианты архитектуры</strong>
+              <p>Локальный или внешний ИИ, требования к доступам и инфраструктуре.</p>
+            </article>
+            <article>
+              <strong>План следующих шагов</strong>
+              <p>Состав пилота, зависимости и основания для оценки бюджета и сроков.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+      <section class="bcl-section bcl-wrap" id="models">
+        <div class="bcl-section-heading">
+          <div>
+            <p class="bcl-eyebrow">Выбор под вашу задачу</p>
+            <h2>
+              Два варианта ИИ.
+              <br />
+              Один контекст бизнеса.
+            </h2>
+          </div>
+          <p>
+            Контекст слой размещается на стороне компании. Где обрабатываются запросы к модели —
+            выбираем вместе.
+          </p>
+        </div>
+        <div class="bcl-model-grid">
+          <article class="bcl-model">
+            <span class="bcl-label">Максимум контроля</span>
+            <h3>
+              Собственная модель
+              <br />
+              внутри компании
+            </h3>
+            <p>
+              Данные и обработка запросов могут оставаться в инфраструктуре компании. Подходит для
+              задач с повышенными требованиями к конфиденциальности.
+            </p>
+            <dl>
+              <div>
+                <dt>Что потребуется</dt>
+                <dd>Собственные вычислительные ресурсы и сопровождение модели.</dd>
+              </div>
+              <div>
+                <dt>Компромисс</dt>
+                <dd>Обычно выше затраты на запуск и поддержку.</dd>
+              </div>
+            </dl>
+          </article>
+          <article class="bcl-model bcl-model-external">
+            <span class="bcl-label">Более быстрый старт</span>
+            <h3>
+              Внешняя модель
+              <br />
+              по вашему выбору
+            </h3>
+            <p>
+              Российский или зарубежный провайдер: используем готовые вычислительные мощности и
+              выбираем модель под качество ответов и бюджет.
+            </p>
+            <dl>
+              <div>
+                <dt>Что потребуется</dt>
+                <dd>Согласовать передаваемые данные и условия их обработки.</dd>
+              </div>
+              <div>
+                <dt>Компромисс</dt>
+                <dd>Часть данных обрабатывается за пределами инфраструктуры компании.</dd>
+              </div>
+            </dl>
+          </article>
+        </div>
+        <p class="bcl-caption">
+          Локальное размещение само по себе не гарантирует безопасность. В обоих вариантах
+          проектируем права доступа, контроль обращений и защиту данных.
+        </p>
+      </section>
+      <section class="bcl-section bcl-process">
+        <div class="bcl-wrap">
+          <div class="bcl-section-heading">
+            <div>
+              <p class="bcl-eyebrow">От идеи до ежедневной работы</p>
+              <h2>
+                Внедрение — это и технология,
+                <br />и работа с устройством бизнеса.
+              </h2>
+            </div>
+          </div>
+          <div class="bcl-stage-grid">
+            {stages.map((stage) => (
+              <article>
+                <h3>{stage.title}</h3>
+                <p>{stage.text}</p>
+                <strong>{stage.result}</strong>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section class="bcl-section bcl-wrap bcl-expert" id="expert">
+        <figure>
+          <img
+            src={withBase('/img/home/pavel-factory.webp')}
+            width="640"
+            height="768"
+            alt="Павел Стоянов на производстве электроники"
+            loading="lazy"
+          />
+          <figcaption>Павел Стоянов · предприниматель, создатель Ligos</figcaption>
+        </figure>
+        <div>
+          <p class="bcl-eyebrow">Кто поможет связать бизнес и ИИ</p>
+          <h2>Павел Стоянов</h2>
+          <p class="bcl-expert-lead">
+            Связать управленческие задачи
+            <br />с возможностями технологии.
+          </p>
+          <p>
+            Консультант по стратегическому управлению и OKR. Опыт работы с продуктами, командами и
+            собственным бизнесом помогает начинать внедрение с управленческой задачи.
+          </p>
+          <div class="bcl-credentials">
+            <p>
+              <strong>7 лет</strong>
+              <span>в Т-Банке: от запуска продуктов до стратегии и OKR</span>
+            </p>
+            <p>
+              <strong>100+</strong>
+              <span>человек в команде под руководством</span>
+            </p>
+            <p>
+              <strong>50+</strong>
+              <span>продуктов синхронизировано общей стратегией</span>
+            </p>
+          </div>
+          <p class="bcl-caption">Стратегическое управление, работа с командами и продуктами.</p>
+          <a
+            class="bcl-text-link"
+            href="https://pavelstoyanov.ru/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Подробнее об опыте Павла
+          </a>
+        </div>
+      </section>
+      <section class="bcl-section bcl-wrap bcl-faq">
+        <div>
+          <p class="bcl-eyebrow">Перед первым разговором</p>
+          <h2>
+            Вопросы,
+            <br />
+            которые стоит задать.
+          </h2>
+        </div>
+        <div>
+          {faqs.map(([question, answer]) => (
+            <details>
+              <summary>{question}</summary>
+              <p>{answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+      <section class="bcl-section bcl-request-section" id="request">
+        <div class="bcl-wrap bcl-request-grid">
+          <div>
+            <p class="bcl-eyebrow">Обсудим ваш бизнес</p>
+            <h2>
+              Где вам не хватает
+              <br />
+              <span>ясной картины?</span>
+            </h2>
+            <p class="bcl-lead">
+              Оставьте контакт и пару слов о компании. Обсудим, с чего начать аудит и какой вопрос к
+              бизнесу проверить первым.
+            </p>
+            <ul class="bcl-request-list">
+              <li>Можно начать с одного процесса</li>
+              <li>Не нужно готовить выгрузки к первому разговору</li>
+              <li>Формат и условия аудита согласуем лично</li>
+            </ul>
+            <p>
+              Предпочитаете сразу написать?
+              <br />
+              <a
+                class="bcl-text-link"
+                href="https://t.me/pavel_stoyanov"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cta="bcl_direct_telegram"
+              >
+                Павел Стоянов в Telegram
+              </a>
+            </p>
+          </div>
+          <form
+            id="bcl-request"
+            class="bcl-form"
+            data-ym="disable"
+            aria-labelledby="bcl-form-title"
+          >
+            <h3 id="bcl-form-title">Начать с аудита</h3>
+            <p>Свяжитесь напрямую с Павлом Стояновым</p>
+            <label for="bcl-contact">
+              Ваш телефон или Telegram <span aria-hidden="true">*</span>
+            </label>
+            <input
+              id="bcl-contact"
+              name="contact"
+              type="text"
+              required
+              minlength="5"
+              maxlength="80"
+              autocomplete="off"
+              placeholder="+7 999 123-45-67 или @username"
+              aria-describedby="bcl-contact-hint"
+              class="ym-disable-keys"
+            />
+            <small id="bcl-contact-hint">Контакт, по которому вам удобно получить ответ</small>
+            <label for="bcl-name">Как к вам обращаться</label>
+            <input
+              id="bcl-name"
+              name="name"
+              maxlength="80"
+              autocomplete="given-name"
+              placeholder="Ваше имя"
+              class="ym-disable-keys"
+            />
+            <label for="bcl-company">Компания и что хотите прояснить</label>
+            <textarea
+              id="bcl-company"
+              name="company"
+              rows="3"
+              maxlength="600"
+              placeholder="Например: оптовые продажи, не видим причины падения маржи"
+              class="ym-disable-keys"
+            ></textarea>
+            <label class="bcl-consent">
+              <input type="checkbox" name="consent" required />
+              <span>
+                Согласен на обработку указанных данных Павлом Стояновым для ответа на заявку и
+                обсуждения аудита.{' '}
+                <a href={withBase('/soglasie/')} target="_blank">
+                  Условия согласия
+                </a>{' '}
+                и{' '}
+                <a href={withBase('/politika/')} target="_blank">
+                  политика обработки данных
+                </a>
+                .
+              </span>
+            </label>
+            <button class="bcl-button" type="submit" disabled>
+              Подготовить заявку в Telegram
+            </button>
+            <p class="bcl-form-note">
+              Откроется чат с готовым сообщением. Нажмите «Отправить» в Telegram, чтобы Павел
+              получил заявку.
+            </p>
+            <p id="bcl-form-status" role="status" aria-live="polite"></p>
+            <a
+              id="bcl-telegram-retry"
+              class="bcl-text-link"
+              target="_blank"
+              rel="noopener noreferrer"
+              hidden
+            >
+              Открыть подготовленное сообщение
+            </a>
+            <noscript>
+              <p>
+                Для подготовки сообщения включите JavaScript или{' '}
+                <a href="https://t.me/pavel_stoyanov">напишите Павлу напрямую</a>. Укажите контакт,
+                компанию и интересующую задачу.
+              </p>
+            </noscript>
+          </form>
+        </div>
+      </section>
+    </main>
+    <footer class="bcl-footer bcl-wrap">
+      <div class="bcl-footer-top">
+        <a class="bcl-logo" href={withBase('/')}>
+          <img src={withBase('/logo-mark.svg')} width="30" height="30" alt="" />
+          Ligos
+        </a>
+        <p>
+          Данные. Знания. Процессы.
+          <br />В одном бизнес-контексте.
+        </p>
+        <a href="#request" class="bcl-text-link" data-cta="bcl_footer">
+          Обсудить аудит
+        </a>
+      </div>
+      <div class="bcl-footer-bottom">
+        <span>© {new Date().getFullYear()} Ligos</span>
+        <a href={withBase('/politika/')}>Политика обработки данных</a>
+        <a href={withBase('/soglasie/')}>Согласие на обработку данных</a>
+        <a href={withBase('/')}>На главный сайт</a>
+      </div>
+      <p class="bcl-caption">
+        {config.legalName} · ИНН {config.inn} · ОГРНИП {config.ogrnip}
+      </p>
+      <p class="bcl-caption site-version">Версия сайта: {siteVersion}</p>
+    </footer>
+    <script>
+      import '../scripts/business-context-layer';
+      import '../scripts/site';
+    </script>
+  </body>
+</html>
