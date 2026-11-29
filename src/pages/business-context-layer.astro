@@ -1,9 +1,10 @@
 ---
 import { config, withBase, absoluteUrl } from '../lib/config';
 import { siteVersion } from '../lib/version';
+import AuditRequestForm from '../components/AuditRequestForm.astro';
 import '../styles/tokens.css';
 import '../styles/business-context-layer.css';
-const title = 'Business Context Layer — бизнес, который понимает ваш ИИ';
+const title = 'Аудит данных бизнеса и внедрение ИИ — Business Context Layer';
 const description =
   'Аудит, консалтинг и внедрение бизнес-контекст слоя для малого и среднего бизнеса. Свяжите данные, знания и процессы компании с ИИ. Обсудите аудит с Павлом Стояновым.';
 const canonical = absoluteUrl('/business-context-layer/');
@@ -80,7 +81,7 @@ const faqs = [
   ],
   [
     'Что произойдёт после заявки?',
-    'В Telegram откроется черновик сообщения Павлу Стоянову. Отправьте его — Павел свяжется с вами, уточнит задачу и обсудит формат, объём и условия аудита. Заявка не обязывает заказывать внедрение.',
+    'Оставьте телефон или Telegram в форме. Павел Стоянов получит контакт, свяжется с вами и уточнит задачу. Формат, объём и стоимость аудита согласуем до начала работ. Заявка не обязывает заказывать внедрение.',
   ],
 ];
 const schema = {
@@ -125,6 +126,7 @@ const schema = {
     data-app={config.app}
     data-site={config.site}
     data-ym-id={config.ymId}
+    data-vk-pixel-id={config.vkPixelId}
     data-private-forms="true"
   >
     <a class="skip-link" href="#main">
@@ -143,90 +145,44 @@ const schema = {
           <a href={withBase('/blog/')}>Блог</a>
         </nav>
         <a class="bcl-button bcl-button-small" href="#request" data-cta="bcl_header">
-          Обсудить аудит
+          Записаться на аудит
         </a>
       </div>
     </header>
     <main id="main">
       <section class="bcl-wrap bcl-hero">
         <div class="bcl-hero-copy">
-          <p class="bcl-eyebrow">Business Context Layer · для малого и среднего бизнеса</p>
+          <p class="bcl-eyebrow">
+            Аудит Business Context Layer · для собственников и руководителей
+          </p>
           <h1>
-            Ваш бизнес.
+            Найдите слепые зоны
             <br />
-            Без пересказов.
-            <br />
-            <span>В контексте ИИ.</span>
+            <span>в управлении бизнесом.</span>
           </h1>
           <p class="bcl-lead">
-            Соединим данные, знания и процессы компании в единую картину — чтобы вы быстрее
-            понимали, что происходит и где нужно ваше решение.
+            Разберём, где расходятся CRM, финансы и отчёты, и как связать их с ИИ, чтобы быстрее
+            принимать решения на данных вашего бизнеса.
           </p>
+          <ul class="bcl-request-list bcl-hero-results">
+            <li>Карта данных: что есть и чему можно доверять</li>
+            <li>Приоритетный сценарий для проверки на практике</li>
+            <li>План подключения источников и запуска пилота</li>
+          </ul>
           <div class="bcl-actions">
             <a class="bcl-button" href="#request" data-cta="bcl_hero">
-              Начать с аудита компании
+              Записаться на аудит
             </a>
-            <a class="bcl-text-link" href="#how">
-              Разобраться, как это устроено
+            <a class="bcl-text-link" href="#audit">
+              Что вы получите по итогам
             </a>
           </div>
           <p class="bcl-micro">
-            Аудит, консалтинг и внедрение. От первого вопроса до рабочего решения.
+            Аудит проводит Павел Стоянов. Формат и стоимость согласуем до начала работ.
           </p>
         </div>
-        <div class="bcl-hero-visual" aria-label="Пример вопроса к бизнес-контекст слою">
-          <div class="bcl-visual-top">
-            <span class="bcl-label">Бизнес в одном контексте</span>
-            <span class="bcl-monogram" aria-hidden="true">
-              L
-            </span>
-          </div>
-          <div class="bcl-source-cloud">
-            <span>CRM и продажи</span>
-            <span>Финансы</span>
-            <span>Почта и чаты</span>
-            <span>Задачи</span>
-            <span>Регламенты</span>
-            <span>Ответственные</span>
-          </div>
-          <div class="bcl-context-core">
-            <span class="bcl-core-icon" aria-hidden="true">
-              <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-                <path
-                  d="M14 2v24M2 14h24M5.5 5.5l17 17M5.5 22.5l17-17"
-                  stroke="currentColor"
-                  stroke-width="2"
-                />
-              </svg>
-            </span>
-            <div>
-              <strong>Business Context Layer</strong>
-              <span>Данные + связи + правила доступа</span>
-            </div>
-          </div>
-          <div class="bcl-demo-question">
-            Где бизнес теряет деньги,
-            <br />
-            хотя в отчётах всё хорошо?
-          </div>
-          <div class="bcl-demo-answer">
-            <span class="bcl-label">Что должен дать ответ</span>
-            <p>
-              Расхождения в показателях.
-              <br />
-              Причины, которые стоит проверить.
-              <br />
-              Источники и ответственные.
-            </p>
-            <div class="bcl-evidence">
-              <span>Факты</span>
-              <span>Связи</span>
-              <span>Следующий шаг</span>
-            </div>
-          </div>
-          <p class="bcl-visual-note">
-            Иллюстрация сценария, не результат анализа реальной компании
-          </p>
+        <div id="request" class="bcl-hero-request">
+          <AuditRequestForm />
         </div>
       </section>
       <div class="bcl-wrap bcl-benefit-strip">
@@ -483,7 +439,7 @@ const schema = {
               вопросы бизнес должен научиться решать.
             </p>
             <a class="bcl-button" href="#request" data-cta="bcl_audit">
-              Обсудить аудит моей компании
+              Записаться на аудит
             </a>
             <p class="bcl-micro">Заявка не обязывает заказывать внедрение.</p>
           </div>
@@ -661,120 +617,31 @@ const schema = {
           ))}
         </div>
       </section>
-      <section class="bcl-section bcl-request-section" id="request">
+      <section class="bcl-section bcl-request-section">
         <div class="bcl-wrap bcl-request-grid">
           <div>
-            <p class="bcl-eyebrow">Обсудим ваш бизнес</p>
+            <p class="bcl-eyebrow">Первый шаг к ясной картине</p>
             <h2>
-              Где вам не хватает
+              Разберите один важный
               <br />
-              <span>ясной картины?</span>
+              <span>вопрос вашего бизнеса.</span>
             </h2>
             <p class="bcl-lead">
-              Оставьте контакт и пару слов о компании. Обсудим, с чего начать аудит и какой вопрос к
-              бизнесу проверить первым.
-            </p>
-            <ul class="bcl-request-list">
-              <li>Можно начать с одного процесса</li>
-              <li>Не нужно готовить выгрузки к первому разговору</li>
-              <li>Формат и условия аудита согласуем лично</li>
-            </ul>
-            <p>
-              Предпочитаете сразу написать?
-              <br />
-              <a
-                class="bcl-text-link"
-                href="https://t.me/pavel_stoyanov"
-                target="_blank"
-                rel="noopener noreferrer"
-                data-cta="bcl_direct_telegram"
-              >
-                Павел Стоянов в Telegram
-              </a>
+              Где теряется маржа? Почему заявки застревают? Каким цифрам доверять? Начнём с вашей
+              задачи и доступных данных.
             </p>
           </div>
-          <form
-            id="bcl-request"
-            class="bcl-form"
-            data-ym="disable"
-            aria-labelledby="bcl-form-title"
-          >
-            <h3 id="bcl-form-title">Начать с аудита</h3>
-            <p>Свяжитесь напрямую с Павлом Стояновым</p>
-            <label for="bcl-contact">
-              Ваш телефон или Telegram <span aria-hidden="true">*</span>
-            </label>
-            <input
-              id="bcl-contact"
-              name="contact"
-              type="text"
-              required
-              minlength="5"
-              maxlength="80"
-              autocomplete="off"
-              placeholder="+7 999 123-45-67 или @username"
-              aria-describedby="bcl-contact-hint"
-              class="ym-disable-keys"
-            />
-            <small id="bcl-contact-hint">Контакт, по которому вам удобно получить ответ</small>
-            <label for="bcl-name">Как к вам обращаться</label>
-            <input
-              id="bcl-name"
-              name="name"
-              maxlength="80"
-              autocomplete="given-name"
-              placeholder="Ваше имя"
-              class="ym-disable-keys"
-            />
-            <label for="bcl-company">Компания и что хотите прояснить</label>
-            <textarea
-              id="bcl-company"
-              name="company"
-              rows="3"
-              maxlength="600"
-              placeholder="Например: оптовые продажи, не видим причины падения маржи"
-              class="ym-disable-keys"
-            ></textarea>
-            <label class="bcl-consent">
-              <input type="checkbox" name="consent" required />
-              <span>
-                Согласен на обработку указанных данных Павлом Стояновым для ответа на заявку и
-                обсуждения аудита.{' '}
-                <a href={withBase('/soglasie/')} target="_blank">
-                  Условия согласия
-                </a>{' '}
-                и{' '}
-                <a href={withBase('/politika/')} target="_blank">
-                  политика обработки данных
-                </a>
-                .
-              </span>
-            </label>
-            <button class="bcl-button" type="submit" disabled>
-              Подготовить заявку в Telegram
-            </button>
-            <p class="bcl-form-note">
-              Откроется чат с готовым сообщением. Нажмите «Отправить» в Telegram, чтобы Павел
-              получил заявку.
-            </p>
-            <p id="bcl-form-status" role="status" aria-live="polite"></p>
-            <a
-              id="bcl-telegram-retry"
-              class="bcl-text-link"
-              target="_blank"
-              rel="noopener noreferrer"
-              hidden
-            >
-              Открыть подготовленное сообщение
+          <div>
+            <ul class="bcl-request-list">
+              <li>Оставьте телефон или Telegram в форме</li>
+              <li>Павел свяжется с вами и уточнит задачу</li>
+              <li>Вместе согласуете формат и условия аудита</li>
+            </ul>
+            <a class="bcl-button" href="#request" data-cta="bcl_final">
+              Записаться на аудит
             </a>
-            <noscript>
-              <p>
-                Для подготовки сообщения включите JavaScript или{' '}
-                <a href="https://t.me/pavel_stoyanov">напишите Павлу напрямую</a>. Укажите контакт,
-                компанию и интересующую задачу.
-              </p>
-            </noscript>
-          </form>
+            <p class="bcl-micro">Готовить выгрузки к первому разговору не нужно.</p>
+          </div>
         </div>
       </section>
     </main>
@@ -789,7 +656,7 @@ const schema = {
           <br />В одном бизнес-контексте.
         </p>
         <a href="#request" class="bcl-text-link" data-cta="bcl_footer">
-          Обсудить аудит
+          Записаться на аудит
         </a>
       </div>
       <div class="bcl-footer-bottom">

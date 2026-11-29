@@ -1,0 +1,37 @@
+name: Audit form checks
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'tests/e2e/business-context-layer.spec.ts'
+      - 'playwright.config.ts'
+      - '.github/workflows/audit-form-checks.yml'
+permissions:
+  contents: read
+jobs:
+  audit-form:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PUBLIC_SITE_URL: https://ligos.io
+      PUBLIC_APP_URL: https://app.ligos.io
+      PUBLIC_YM_ID: '123'
+      PUBLIC_VK_PIXEL_ID: '456'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test tests/e2e/business-context-layer.spec.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audit-form-checks
+          path: |
+            playwright-report/
+            test-results/
+            artifacts/business-context-layer*.png
