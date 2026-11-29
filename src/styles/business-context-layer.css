@@ -918,15 +918,14 @@ details > p {
     order: 2;
   }
   .bcl-hero-request {
-    order: 3;
+    order: 4;
     margin-top: 24px;
   }
   .bcl-hero-results {
-    order: 4;
+    order: 5;
   }
   .bcl-hero-copy > .bcl-actions {
-    order: 5;
-    margin-top: 0;
+    order: 3;
   }
   .bcl-hero-copy > .bcl-micro {
     order: 6;
