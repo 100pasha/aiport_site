@@ -1,58 +1,112 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdir } from 'node:fs/promises';
-
 const route = '/business-context-layer/';
-test('audit form validates contact and prepares a private Telegram draft without claiming delivery', async ({
+const endpoint = '**/api/public/audit-requests';
+
+test.beforeEach(async ({ page }) => {
+  await page.route('https://mc.yandex.ru/**', (r) =>
+    r.fulfill({ contentType: 'application/javascript', body: '' }),
+  );
+  await page.route('https://top-fwz1.mail.ru/**', (r) =>
+    r.fulfill({ contentType: 'application/javascript', body: '' }),
+  );
+  await page.route('**/_astro/*.js', async (r) => {
+    const response = await r.fetch();
+    await r.fulfill({
+      response,
+      body:
+        'document.body.dataset.ymId="123";document.body.dataset.vkPixelId="456";\n' +
+        (await response.text()),
+    });
+  });
+});
+
+test('one contact is saved without navigation; only confirmed receipt fires conversion', async ({
   page,
   context,
 }) => {
-  await context.route('https://t.me/**', (r) => r.fulfill({ body: 'Telegram draft preview' }));
-  await page.goto(route + '?utm_source=test');
-  await page.getByLabel('Ваш телефон или Telegram').fill('invalid contact');
+  const requests: Record<string, unknown>[] = [];
+  await page.route(endpoint, (r) => {
+    const data = r.request().postDataJSON();
+    requests.push(data);
+    return r.fulfill({
+      status: 201,
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: true, request_id: data.request_id }),
+    });
+  });
+  await page.goto(route + '?utm_source=yandex&utm_campaign=bcl_audit');
+  await page.getByLabel('Ваш телефон или Telegram').fill('bad contact');
   await page.locator('[name="consent"]').check();
-  await page.getByRole('button', { name: 'Подготовить заявку в Telegram' }).click();
-  await expect(page.locator('#bcl-telegram-retry')).toBeHidden();
+  await page.locator('#bcl-request [type="submit"]').click();
+  expect(requests).toHaveLength(0);
+  await page.getByLabel('Ваш телефон или Telegram').fill('https://t.me/audit_owner');
+  await page.locator('#bcl-request [type="submit"]').click();
+  await expect(page.getByRole('status')).toContainText('Заявка получена!');
+  expect(requests).toHaveLength(1);
+  expect(requests[0]).toMatchObject({
+    contact: 'https://t.me/audit_owner',
+    consent: true,
+    consent_version: 'bcl-2026-11-29',
+    utm: { utm_source: 'yandex', utm_campaign: 'bcl_audit' },
+  });
+  expect(context.pages()).toHaveLength(1);
+  expect(page.url()).not.toContain('audit_owner');
+  expect(JSON.stringify(await context.storageState())).not.toContain('audit_owner');
+  const analytics = await page.evaluate(() => ({ ym: (window.ym as any)?.a, vk: window._tmr }));
   expect(
-    await page.locator('#bcl-contact').evaluate((el: HTMLInputElement) => el.validity.valid),
-  ).toBe(false);
-  await page.getByLabel('Ваш телефон или Telegram').fill('@audit_owner');
-  await page.getByLabel('Как к вам обращаться').fill('Анна');
-  await page
-    .getByLabel('Компания и что хотите прояснить')
-    .fill('ООО Пример & партнёры\nПочему падает маржа?');
-  const popupPromise = page.waitForEvent('popup');
-  await page.getByRole('button', { name: 'Подготовить заявку в Telegram' }).click();
-  const popup = await popupPromise;
-  await popup.waitForLoadState();
-  const draft = new URL(popup.url());
-  expect(draft.origin).toBe('https://t.me');
-  expect(draft.pathname).toBe('/pavel_stoyanov');
-  expect(draft.searchParams.get('text')).toContain('Контакт: @audit_owner');
-  expect(draft.searchParams.get('text')).toContain('Имя: Анна');
-  expect(draft.searchParams.get('text')).toContain('ООО Пример & партнёры\nПочему падает маржа?');
-  expect(draft.searchParams.get('text')).not.toContain('utm_source');
-  await expect(page.getByRole('status')).toContainText('Отправьте сообщение в Telegram');
-  const storage = await context.storageState();
-  expect(JSON.stringify(storage)).not.toContain('audit_owner');
+    analytics.ym?.filter((x: any[]) => x[1] === 'reachGoal' && x[2] === 'bcl_audit_request'),
+  ).toHaveLength(1);
+  expect(
+    analytics.vk?.filter((x) => x.type === 'reachGoal' && x.goal === 'bcl_audit_request'),
+  ).toHaveLength(1);
+  expect(JSON.stringify(analytics)).not.toContain('audit_owner');
+});
+
+test('server error keeps contact and retry ID without claiming receipt or counting a conversion', async ({
+  page,
+}) => {
+  const attempts: Record<string, unknown>[] = [];
+  await page.route(endpoint, (r) => {
+    const body = r.request().postDataJSON();
+    attempts.push(body);
+    return r.fulfill({
+      status: attempts.length === 1 ? 503 : 201,
+      contentType: 'application/json',
+      body: JSON.stringify(
+        attempts.length === 1
+          ? { error: 'temporarily_unavailable' }
+          : { ok: true, request_id: body.request_id },
+      ),
+    });
+  });
+  await page.goto(route);
   await page.getByLabel('Ваш телефон или Telegram').fill('+7 (999) 123-45-67');
-  await expect(page.locator('#bcl-telegram-retry')).toBeHidden();
-  const nextPopup = page.waitForEvent('popup');
-  await page.getByRole('button', { name: 'Подготовить заявку в Telegram' }).click();
-  await (await nextPopup).close();
+  await page.locator('[name="consent"]').check();
+  await page.locator('#bcl-request [type="submit"]').click();
+  await expect(page.getByRole('status')).toContainText('Не удалось отправить');
+  await expect(page.getByLabel('Ваш телефон или Telegram')).toHaveValue('+7 (999) 123-45-67');
+  const events = await page.evaluate(() => (window.ym as any)?.a);
   expect(
-    new URL((await page.locator('#bcl-telegram-retry').getAttribute('href'))!).searchParams.get(
-      'text',
-    ),
-  ).toContain('+7 (999) 123-45-67');
-  await popup.close();
+    events?.filter((x: any[]) => x[1] === 'reachGoal' && x[2] === 'bcl_audit_request'),
+  ).toHaveLength(0);
+  await page.getByRole('button', { name: 'Отправить ещё раз' }).click();
+  await expect(page.getByRole('status')).toContainText('Заявка получена!');
+  expect(attempts).toHaveLength(2);
+  expect(attempts[0]?.request_id).toBe(attempts[1]?.request_id);
 });
 
 test('consent is required and tabs support keyboard navigation', async ({ page }) => {
+  let requests = 0;
+  await page.route(endpoint, (r) => {
+    requests++;
+    return r.abort();
+  });
   await page.goto(route);
   await page.getByLabel('Ваш телефон или Telegram').fill('@audit_owner');
-  await page.getByRole('button', { name: 'Подготовить заявку в Telegram' }).click();
-  await expect(page.locator('#bcl-telegram-retry')).toBeHidden();
+  await page.locator('#bcl-request [type="submit"]').click();
+  expect(requests).toBe(0);
   await page.getByRole('tab', { name: 'Финансы и продажи' }).focus();
   await page.keyboard.press('ArrowRight');
   await expect(page.getByRole('tab', { name: 'Процессы и команда' })).toHaveAttribute(
@@ -62,8 +116,31 @@ test('consent is required and tabs support keyboard navigation', async ({ page }
   await expect(page.getByRole('tabpanel')).toContainText('Где застревают заявки');
   await page.keyboard.press('End');
   await expect(page.getByRole('tabpanel')).toContainText('Как согласовать');
-  await page.getByText('Сколько стоит внедрение и сколько оно занимает?', { exact: true }).click();
-  await expect(page.locator('details[open]')).toContainText('После аудита согласуем');
+});
+
+test('advertising scripts cannot block saving a contact', async ({ page }) => {
+  await page.route(endpoint, (r) =>
+    r.fulfill({
+      status: 201,
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: true, request_id: r.request().postDataJSON().request_id }),
+    }),
+  );
+  await page.goto(route);
+  await page.evaluate(() => {
+    window.ym = () => {
+      throw new Error('Analytics failed');
+    };
+    window._tmr = {
+      push: () => {
+        throw new Error('Pixel failed');
+      },
+    } as any;
+  });
+  await page.getByLabel('Ваш телефон или Telegram').fill('@audit_owner');
+  await page.locator('[name="consent"]').check();
+  await page.locator('#bcl-request [type="submit"]').click();
+  await expect(page.getByRole('status')).toContainText('Заявка получена!');
 });
 
 for (const width of [1440, 820, 390, 320]) {
@@ -76,7 +153,7 @@ for (const width of [1440, 820, 390, 320]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
-    await expect(page.locator('h1')).toHaveText('Ваш бизнес. Без пересказов. В контексте ИИ.');
+    await expect(page.locator('h1')).toHaveText('Найдите слепые зоны в управлении бизнесом.');
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
       'https://ligos.io/business-context-layer/',
@@ -109,34 +186,20 @@ for (const width of [1440, 820, 390, 320]) {
   });
 }
 
-test('no-JS visitors can read scenarios and contact Pavel without leaking a GET form', async ({
-  browser,
-}) => {
+test('no-JS cannot leak contact in a GET submission', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto('http://127.0.0.1:4321' + route);
-  await expect(page.locator('#panel-knowledge')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Подготовить заявку в Telegram' })).toBeDisabled();
-  await expect(page.getByRole('link', { name: 'напишите Павлу напрямую' })).toHaveAttribute(
-    'href',
-    'https://t.me/pavel_stoyanov',
-  );
+  await expect(page.locator('#bcl-request [type="submit"]')).toBeDisabled();
+  await expect(page.locator('#bcl-request noscript p')).toBeVisible();
   await context.close();
 });
 
-test('analytics on the audit page disables replay and link tracking', async ({ page }) => {
-  await page.route('https://mc.yandex.ru/**', (r) =>
-    r.fulfill({ contentType: 'application/javascript', body: '' }),
-  );
-  await page.route('**/_astro/*.js', async (r) => {
-    const response = await r.fetch();
-    await r.fulfill({
-      response,
-      body: 'document.body.dataset.ymId = "123";\n' + (await response.text()),
-    });
-  });
+test('private form disables replay and link tracking', async ({ page }) => {
   await page.goto(route);
   const analytics = await page.evaluate(() => (window.ym as any)?.a);
-  const init = analytics?.find((call: unknown[]) => call[1] === 'init');
-  expect(init?.[2]).toMatchObject({ webvisor: false, trackLinks: false });
+  expect(analytics?.find((x: unknown[]) => x[1] === 'init')?.[2]).toMatchObject({
+    webvisor: false,
+    trackLinks: false,
+  });
 });

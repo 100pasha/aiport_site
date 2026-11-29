@@ -1,59 +1,160 @@
 export {};
-// Contact data is used only to prepare the visitor's Telegram draft.
+declare global {
+  interface Window {
+    _tmr?: Record<string, unknown>[];
+  }
+}
 const form = document.querySelector<HTMLFormElement>('#bcl-request');
 const formStatus = document.querySelector<HTMLElement>('#bcl-form-status');
-const retry = document.querySelector<HTMLAnchorElement>('#bcl-telegram-retry');
-function resetDraft() {
-  if (retry) {
-    retry.hidden = true;
-    retry.removeAttribute('href');
+const contact = form?.querySelector<HTMLInputElement>('[name="contact"]');
+const submit = form?.querySelector<HTMLButtonElement>('[type="submit"]');
+const params = new URLSearchParams(location.search);
+const isQa = ['qa', 'test'].includes(params.get('utm_source') || '');
+const pixelId = document.body.dataset.vkPixelId;
+function goal(name: string) {
+  if (isQa) return;
+  const id = document.body.dataset.ymId;
+  try {
+    if (id && window.ym) window.ym(Number(id), 'reachGoal', name);
+  } catch {
+    // Analytics must never prevent a visitor from leaving a contact.
   }
-  if (formStatus) formStatus.textContent = '';
 }
-form?.addEventListener('input', resetDraft);
-form?.addEventListener('submit', (event) => {
+if (!isQa && pixelId && /^\d+$/.test(pixelId)) {
+  window._tmr = window._tmr || [];
+  window._tmr.push({ id: pixelId, type: 'pageView', start: Date.now() });
+  const script = document.createElement('script');
+  script.async = true;
+  script.src = 'https://top-fwz1.mail.ru/js/code.js';
+  script.dataset.bclPixel = 'true';
+  document.head.append(script);
+}
+let requestId: string | undefined;
+let started = false;
+let pending = false;
+let received = false;
+class SubmissionError extends Error {}
+function newRequestId() {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 15) | 64;
+  bytes[8] = (bytes[8] & 63) | 128;
+  const hex = [...bytes].map((n) => n.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+form?.addEventListener('input', () => {
+  contact?.setCustomValidity('');
+  if (pending) return;
+  requestId = undefined;
+  received = false;
+  if (submit) {
+    submit.disabled = false;
+    submit.textContent = 'Записаться на аудит';
+  }
+  if (formStatus) {
+    formStatus.textContent = '';
+    delete formStatus.dataset.state;
+  }
+  if (!started && contact?.value.trim()) {
+    started = true;
+    goal('bcl_form_start');
+  }
+});
+form?.addEventListener('submit', async (event) => {
   event.preventDefault();
-  const contact = form.querySelector<HTMLInputElement>('[name="contact"]')!;
+  if (pending || received || !contact || !submit || !formStatus) return;
   const value = contact.value.trim();
-  const telegram = /^@[a-zA-Z][a-zA-Z0-9_]{4,31}$/;
+  const telegram =
+    /^(?:@|(?:https?:\/\/)?(?:t\.me|telegram\.me)\/)?([a-zA-Z][a-zA-Z0-9_]{4,31})\/?$/;
   const digits = value.replace(/\D/g, '');
   const phone = /^\+?[\d\s()\-]+$/.test(value) && digits.length >= 10 && digits.length <= 15;
   contact.setCustomValidity(
-    telegram.test(value) || phone
-      ? ''
-      : 'Укажите телефон с кодом страны или Telegram в формате @username.',
+    telegram.test(value) || phone ? '' : 'Укажите телефон с кодом страны или свой Telegram.',
   );
   if (!form.reportValidity()) return;
   const data = new FormData(form);
-  const name = data.get('name')?.toString().trim();
-  const company = data.get('company')?.toString().trim();
-  const text = [
-    'Павел, здравствуйте! Хочу обсудить аудит Business Context Layer.',
-    `Контакт: ${value}`,
-    name ? `Имя: ${name}` : '',
-    company ? `Компания и задача: ${company}` : '',
-    'Согласен на обработку указанных данных для ответа на заявку и обсуждения аудита.',
-    'Страница: ' + location.origin + location.pathname,
-  ]
-    .filter(Boolean)
-    .join('\n');
-  const url = new URL('https://t.me/pavel_stoyanov');
-  url.searchParams.set('text', text);
-  if (retry && formStatus) {
-    retry.href = url.href;
-    retry.hidden = false;
+  const utm: Record<string, string> = {};
+  ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach((key) => {
+    const item = params.get(key);
+    if (item) utm[key] = item.slice(0, 200);
+  });
+  requestId ||= newRequestId();
+  const attemptId = requestId;
+  pending = true;
+  form.setAttribute('aria-busy', 'true');
+  const controls = [
+    ...form.querySelectorAll<HTMLInputElement | HTMLButtonElement>('input, button'),
+  ];
+  controls.forEach((control) => {
+    control.disabled = true;
+  });
+  submit.textContent = 'Отправляем…';
+  formStatus.textContent = '';
+  goal('bcl_form_submit');
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch(form.dataset.endpoint!, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'omit',
+      signal: controller.signal,
+      body: JSON.stringify({
+        request_id: attemptId,
+        contact: value,
+        consent: data.get('consent') === 'on',
+        consent_version: 'bcl-2026-11-29',
+        website: data.get('website') || '',
+        utm,
+      }),
+    });
+    const result = await response.json().catch(() => null);
+    if (
+      ![200, 201].includes(response.status) ||
+      result?.ok !== true ||
+      result?.request_id !== attemptId
+    ) {
+      if (response.status === 429)
+        throw new SubmissionError(
+          'Слишком много попыток. Подождите несколько минут и повторите отправку.',
+        );
+      throw new SubmissionError(
+        'Не удалось отправить заявку. Попробуйте ещё раз — контакт останется в форме.',
+      );
+    }
+    received = true;
+    form.reset();
+    formStatus.dataset.state = 'success';
     formStatus.textContent =
-      'Черновик готов. Отправьте сообщение в Telegram, чтобы Павел получил вашу заявку. Если чат не открылся, используйте ссылку ниже.';
-    retry.click();
+      'Заявка получена! Павел свяжется с вами по указанному контакту, чтобы обсудить аудит.';
+    submit.textContent = 'Заявка отправлена';
+    goal('bcl_audit_request');
+    try {
+      if (!isQa && pixelId && /^\d+$/.test(pixelId)) {
+        window._tmr?.push({ id: pixelId, type: 'reachGoal', goal: 'bcl_audit_request' });
+      }
+    } catch {
+      // The server receipt is valid even if an advertising script fails.
+    }
+  } catch (error) {
+    formStatus.dataset.state = 'error';
+    formStatus.textContent =
+      error instanceof SubmissionError
+        ? error.message
+        : 'Не получили подтверждение сервера. Нажмите ещё раз — повторная отправка не создаст дубль.';
+    submit.textContent = 'Отправить ещё раз';
+  } finally {
+    clearTimeout(timeout);
+    pending = false;
+    form.removeAttribute('aria-busy');
+    controls.forEach((control) => {
+      control.disabled = false;
+    });
+    submit.disabled = received;
   }
-  // Never send contact details or the draft URL to analytics.
-  const id = document.body.dataset.ymId;
-  if (id && window.ym)
-    window.ym(Number(id), 'reachGoal', 'bcl_telegram_draft', { source: 'business_context_layer' });
 });
-form?.querySelector<HTMLInputElement>('[name="contact"]')?.addEventListener('input', (event) => {
-  (event.target as HTMLInputElement).setCustomValidity('');
-});
+// Keep the initial button disabled if the script fails, preventing GET leaks without JS.
+if (submit) submit.disabled = false;
 const tabs = [...document.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
 function selectTab(tab: HTMLButtonElement) {
   tabs.forEach((item) => {
@@ -79,5 +180,3 @@ tabs.forEach((tab, index) => {
   });
 });
 if (tabs[0]) selectTab(tabs[0]);
-// Prevent accidental GET submissions with personal details when JavaScript is unavailable.
-form?.querySelector<HTMLButtonElement>('[type="submit"]')?.removeAttribute('disabled');

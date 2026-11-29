@@ -1,0 +1,57 @@
+---
+import { config, withBase } from '../lib/config';
+---
+
+<form
+  id="bcl-request"
+  class="bcl-form ym-disable-submit"
+  data-ym="disable"
+  data-endpoint={`${config.app}/api/public/audit-requests`}
+  aria-labelledby="bcl-form-title"
+>
+  <p class="bcl-eyebrow">Начните с аудита компании</p>
+  <h2 id="bcl-form-title">Записаться на аудит</h2>
+  <p>Оставьте контакт. Павел свяжется с вами, чтобы обсудить задачу и условия аудита.</p>
+  <label for="bcl-contact">
+    Ваш телефон или Telegram <span aria-hidden="true">*</span>
+  </label>
+  <input
+    id="bcl-contact"
+    name="contact"
+    type="text"
+    required
+    minlength="5"
+    maxlength="80"
+    autocomplete="tel"
+    placeholder="+7 999 123-45-67 или @username"
+    aria-describedby="bcl-contact-hint"
+    class="ym-disable-keys"
+  />
+  <small id="bcl-contact-hint">Можно вставить ссылку на свой Telegram</small>
+  <div class="bcl-honeypot" aria-hidden="true" inert>
+    <label for="bcl-website">Ваш сайт</label>
+    <input id="bcl-website" name="website" tabindex="-1" autocomplete="off" />
+  </div>
+  <label class="bcl-consent">
+    <input type="checkbox" name="consent" required />
+    <span>
+      Согласен на обработку контакта Павлом Стояновым для ответа на заявку.
+      <a href={withBase('/soglasie/')} target="_blank">
+        Согласие
+      </a>{' '}
+      и
+      <a href={withBase('/politika/')} target="_blank">
+        политика обработки данных
+      </a>
+      .
+    </span>
+  </label>
+  <button class="bcl-button" type="submit" disabled>
+    Записаться на аудит
+  </button>
+  <p class="bcl-form-note">Контакт нужен только для обсуждения аудита. Без рассылок.</p>
+  <p id="bcl-form-status" role="status" aria-live="polite"></p>
+  <noscript>
+    <p>Для отправки заявки включите JavaScript в браузере.</p>
+  </noscript>
+</form>

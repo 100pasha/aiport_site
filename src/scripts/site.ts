@@ -12,6 +12,11 @@ function track(goal: string, params: Record<string, unknown> = {}) {
     window.ym(Number(body.dataset.ymId), 'reachGoal', goal, params);
 }
 function loadAnalytics() {
+  if (
+    document.body.dataset.privateForms === 'true' &&
+    ['qa', 'test'].includes(new URLSearchParams(location.search).get('utm_source') || '')
+  )
+    return;
   const id = body.dataset.ymId;
   if (!id || !/^\d+$/.test(id) || document.querySelector('[data-metrika]')) return;
   const queue: unknown[][] = [];

@@ -9,7 +9,8 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:4321',
     headless: true,
     launchOptions: {
-      executablePath: process.env.CHROMIUM_PATH || '/usr/bin/chromium',
+      executablePath:
+        process.env.CHROMIUM_PATH || (process.env.CI ? undefined : '/usr/bin/chromium'),
       args: ['--no-sandbox'],
     },
     trace: 'retain-on-failure',
