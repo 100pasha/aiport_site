@@ -898,12 +898,38 @@ details > p {
     padding: 10px 12px;
   }
   .bcl-hero {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
     padding-block: 40px;
-    gap: 36px;
+    gap: 0;
   }
   .bcl-hero-copy {
-    max-width: 540px;
+    display: contents;
+  }
+  .bcl-hero-copy > .bcl-eyebrow {
+    order: 0;
+    margin-bottom: 14px;
+  }
+  .bcl-hero h1 {
+    order: 1;
+  }
+  .bcl-hero-copy > .bcl-lead {
+    order: 2;
+  }
+  .bcl-hero-request {
+    order: 3;
+    margin-top: 24px;
+  }
+  .bcl-hero-results {
+    order: 4;
+  }
+  .bcl-hero-copy > .bcl-actions {
+    order: 5;
+    margin-top: 0;
+  }
+  .bcl-hero-copy > .bcl-micro {
+    order: 6;
   }
   .bcl-hero .bcl-eyebrow {
     font-size: 0.8125rem;
