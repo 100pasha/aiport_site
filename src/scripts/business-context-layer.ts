@@ -14,7 +14,11 @@ const pixelId = document.body.dataset.vkPixelId;
 function goal(name: string) {
   if (isQa) return;
   const id = document.body.dataset.ymId;
-  if (id && window.ym) window.ym(Number(id), 'reachGoal', name);
+  try {
+    if (id && window.ym) window.ym(Number(id), 'reachGoal', name);
+  } catch {
+    // Analytics must never prevent a visitor from leaving a contact.
+  }
 }
 if (!isQa && pixelId && /^\d+$/.test(pixelId)) {
   window._tmr = window._tmr || [];
@@ -29,6 +33,7 @@ let requestId: string | undefined;
 let started = false;
 let pending = false;
 let received = false;
+class SubmissionError extends Error {}
 function newRequestId() {
   if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
   const bytes = crypto.getRandomValues(new Uint8Array(16));
@@ -110,8 +115,10 @@ form?.addEventListener('submit', async (event) => {
       result?.request_id !== attemptId
     ) {
       if (response.status === 429)
-        throw new Error('Слишком много попыток. Подождите несколько минут и повторите отправку.');
-      throw new Error(
+        throw new SubmissionError(
+          'Слишком много попыток. Подождите несколько минут и повторите отправку.',
+        );
+      throw new SubmissionError(
         'Не удалось отправить заявку. Попробуйте ещё раз — контакт останется в форме.',
       );
     }
@@ -122,13 +129,17 @@ form?.addEventListener('submit', async (event) => {
       'Заявка получена! Павел свяжется с вами по указанному контакту, чтобы обсудить аудит.';
     submit.textContent = 'Заявка отправлена';
     goal('bcl_audit_request');
-    if (!isQa && pixelId && /^\d+$/.test(pixelId)) {
-      window._tmr?.push({ id: pixelId, type: 'reachGoal', goal: 'bcl_audit_request' });
+    try {
+      if (!isQa && pixelId && /^\d+$/.test(pixelId)) {
+        window._tmr?.push({ id: pixelId, type: 'reachGoal', goal: 'bcl_audit_request' });
+      }
+    } catch {
+      // The server receipt is valid even if an advertising script fails.
     }
   } catch (error) {
     formStatus.dataset.state = 'error';
     formStatus.textContent =
-      error instanceof Error && error.name !== 'AbortError'
+      error instanceof SubmissionError
         ? error.message
         : 'Не получили подтверждение сервера. Нажмите ещё раз — повторная отправка не создаст дубль.';
     submit.textContent = 'Отправить ещё раз';
