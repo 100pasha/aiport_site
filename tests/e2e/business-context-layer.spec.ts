@@ -128,7 +128,7 @@ for (const width of [1440, 820, 390, 320]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
-    await expect(page.locator('h1')).toHaveText('Найдите слепые зоныв управлении бизнесом.');
+    await expect(page.locator('h1')).toHaveText('Найдите слепые зоны в управлении бизнесом.');
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
       'href',
       'https://ligos.io/business-context-layer/',

@@ -8,6 +8,9 @@ on:
       - '.github/workflows/audit-form-checks.yml'
 permissions:
   contents: read
+concurrency:
+  group: audit-form-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   audit-form:
     runs-on: ubuntu-latest
