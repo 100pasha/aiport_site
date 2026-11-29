@@ -118,6 +118,31 @@ test('consent is required and tabs support keyboard navigation', async ({ page }
   await expect(page.getByRole('tabpanel')).toContainText('Как согласовать');
 });
 
+test('advertising scripts cannot block saving a contact', async ({ page }) => {
+  await page.route(endpoint, (r) =>
+    r.fulfill({
+      status: 201,
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: true, request_id: r.request().postDataJSON().request_id }),
+    }),
+  );
+  await page.goto(route);
+  await page.evaluate(() => {
+    window.ym = () => {
+      throw new Error('Analytics failed');
+    };
+    window._tmr = {
+      push: () => {
+        throw new Error('Pixel failed');
+      },
+    } as any;
+  });
+  await page.getByLabel('Ваш телефон или Telegram').fill('@audit_owner');
+  await page.locator('[name="consent"]').check();
+  await page.locator('#bcl-request [type="submit"]').click();
+  await expect(page.getByRole('status')).toContainText('Заявка получена!');
+});
+
 for (const width of [1440, 820, 390, 320]) {
   test(`landing fits and is accessible at ${width}px`, async ({ page }) => {
     const errors: string[] = [];
@@ -166,7 +191,7 @@ test('no-JS cannot leak contact in a GET submission', async ({ browser }) => {
   const page = await context.newPage();
   await page.goto('http://127.0.0.1:4321' + route);
   await expect(page.locator('#bcl-request [type="submit"]')).toBeDisabled();
-  await expect(page.getByText('Для отправки заявки включите JavaScript в браузере.')).toBeVisible();
+  await expect(page.locator('#bcl-request noscript p')).toBeVisible();
   await context.close();
 });
 
